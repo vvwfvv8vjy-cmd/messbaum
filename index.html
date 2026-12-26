@@ -9,76 +9,87 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Messbaum">
 <meta name="theme-color" content="#f6f5ee">
-<title>Messbaum Test</title>
+<title>Messbaum</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="symbol-180.png">
 <link rel="apple-touch-icon" href="symbol-180.png">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-<header>
-  <h1>Messbaum <span>Mini-Test</span></h1>
-  <p id="browserHinweis" class="warnung" hidden>Du bist im Browser. Lege die App über „Teilen“ und „Zum Home-Bildschirm“ ab und öffne sie dort. Browser und App haben getrennte Speicher.</p>
-  <p id="neueVersion" class="warnung" hidden>Eine neue Version ist da. <button type="button" id="aktualisieren">Jetzt laden</button></p>
-</header>
+<p id="neueVersion" class="banner" hidden>Eine neue Version ist da. <button type="button" id="aktualisieren">Jetzt laden</button></p>
 
 <main>
-  <section>
+  <section id="a-karte" class="ansicht" aria-label="Karte">
+    <canvas id="karte" aria-label="Karte mit Baumspitzen. Ein Finger verschiebt, zwei Finger zoomen, Tippen wählt einen Baum."></canvas>
+    <div id="kartenKnoepfe"><button type="button" id="gps" aria-pressed="false">GPS</button><button type="button" id="alles">Ganze Karte</button></div>
+    <p id="gpsMeldung" role="status"></p>
+    <div id="leereKarte"><p id="leereKarteText">Noch keine Karte auf diesem Gerät.</p><button type="button" data-ziel="mehr">Kartenpaket laden</button></div>
+    <div id="leiste" role="status" hidden><span id="leisteText"></span><button type="button" class="haupt" id="leisteKnopf"></button></div>
+  </section>
+
+  <section id="a-erfassen" class="ansicht" hidden>
+    <h1 id="formTitel">Baum erfassen</h1>
+    <form id="formular" novalidate>
+      <div id="ortZeile"><p id="ortText"></p><button type="button" data-ziel="karte">Auf der Karte wählen</button></div>
+      <label>Probekreis <select id="kreis"></select></label>
+      <p id="kreisText"></p>
+      <label>Nummer am Baum <input id="nr" inputmode="numeric" autocomplete="off"></label>
+      <label>Baumart
+        <select id="baumart"><option value="">Bitte wählen</option><option>Fichte</option><option>Kiefer</option><option>Laubbaum</option><option>andere</option></select>
+      </label>
+      <label>Gemessen als
+        <select id="messart"><option value="durchmesser">Durchmesser</option><option value="umfang">Umfang</option></select>
+      </label>
+      <label><span id="dickeText"></span> <input id="dicke" inputmode="decimal" autocomplete="off"></label>
+      <p id="umrechnung" class="leise"></p>
+      <label>Baumhöhe (m), darf leer bleiben <input id="hoehe" inputmode="decimal" autocomplete="off"></label>
+      <label>Höhe bestimmt mit
+        <select id="methode"><option value="">nicht gemessen</option><option>Höhenmesser</option><option>Handy</option><option>geschätzt</option></select>
+      </label>
+      <label>Notiz <input id="notiz" autocomplete="off"></label>
+      <p id="formMeldung" role="status"></p>
+      <button class="haupt" id="speichern">Baum speichern</button>
+      <button type="button" id="verwerfen">Eingaben verwerfen</button>
+    </form>
+  </section>
+
+  <section id="a-liste" class="ansicht" hidden>
+    <h1>Erfasste Bäume</h1>
+    <p id="offeneExporte"></p>
+    <button type="button" class="haupt" id="export" disabled>CSV exportieren</button>
+    <p id="exportMeldung" role="status"></p>
+    <p id="leer">Noch kein Baum gespeichert.</p>
+    <ul id="liste"></ul>
+  </section>
+
+  <section id="a-mehr" class="ansicht" hidden>
+    <h1>Karte und Gerät</h1>
+    <p id="browserHinweis" class="warnung" hidden>Du bist im Browser. Lege die App über „Teilen“ und „Zum Home-Bildschirm“ ab und öffne sie dort. Browser und App haben getrennte Speicher.</p>
+    <h2>Kartenpaket</h2>
+    <p id="paketText" role="status">Noch kein Paket geladen.</p>
+    <label>Paket aus „Dateien“ laden <input type="file" id="paket" accept=".json,application/json"></label>
+    <h2>Standort</h2>
+    <dl>
+      <dt>Genauigkeit</dt><dd id="genau">GPS ist aus</dd>
+      <dt>UTM 32N</dt><dd id="utm">unbekannt</dd>
+    </dl>
     <h2>Zustand</h2>
     <dl>
       <dt>Version</dt><dd id="version"></dd>
       <dt>Offline-Start</dt><dd id="offline">wird geprüft</dd>
       <dt>Speicher geschützt</dt><dd id="speicher">wird geprüft</dd>
-      <dt>Nicht exportiert</dt><dd id="offeneExporte"></dd>
     </dl>
-  </section>
-
-  <section>
-    <h2>Standort</h2>
-    <button type="button" id="gps">GPS einschalten</button>
-    <dl id="gpsWerte" hidden>
-      <dt>Genauigkeit</dt><dd id="genau"></dd>
-      <dt>Breite, Länge</dt><dd id="wgs"></dd>
-      <dt>UTM 32N</dt><dd id="utm"></dd>
-    </dl>
-    <p id="gpsMeldung" role="status"></p>
-  </section>
-
-  <section>
-    <h2>Testbaum erfassen</h2>
-    <form id="formular" novalidate>
-      <label>Nummer <input id="nr" inputmode="numeric" autocomplete="off" required></label>
-      <label>Baumart
-        <select id="baumart"><option value="">Bitte wählen</option><option>Fichte</option><option>Kiefer</option><option>andere</option></select>
-      </label>
-      <label>Gemessen als
-        <select id="messart"><option value="durchmesser">Durchmesser</option><option value="umfang">Umfang</option></select>
-      </label>
-      <label><span id="dickeText">Durchmesser in 1,3 m Höhe (cm)</span> <input id="dicke" inputmode="decimal" autocomplete="off"></label>
-      <p id="umrechnung" class="leise"></p>
-      <label>Baumhöhe (m), darf leer bleiben <input id="hoehe" inputmode="decimal" autocomplete="off"></label>
-      <label>Notiz <input id="notiz" autocomplete="off"></label>
-      <p id="formMeldung" role="status"></p>
-      <button class="haupt">Baum speichern</button>
-    </form>
-  </section>
-
-  <section>
-    <h2>Gespeicherte Bäume</h2>
-    <p id="leer">Noch kein Baum gespeichert.</p>
-    <ul id="liste"></ul>
-    <button type="button" id="export" disabled>CSV exportieren</button>
-    <p id="exportMeldung" role="status"></p>
-  </section>
-
-  <section>
-    <h2>Kartenpaket</h2>
-    <p id="paketText">Noch kein Paket geladen.</p>
-    <label class="datei">Paket aus „Dateien“ laden <input type="file" id="paket" accept=".json,application/json"></label>
-    <div id="bildRahmen" hidden tabindex="0" aria-label="Kartenbild, zum Verschieben wischen"><img id="bild" alt="Testkarte"></div>
-    <button type="button" id="zoom" hidden>Vergrößern</button>
+    <p class="leise">Alle Messungen liegen nur auf diesem Gerät. Wer das App-Symbol löscht, löscht auch die Daten. Exportiere nach jedem Waldgang.</p>
   </section>
 </main>
+
+<nav aria-label="Bereiche">
+  <button type="button" data-ziel="karte" aria-current="page">Karte</button>
+  <button type="button" data-ziel="erfassen">Erfassen</button>
+  <button type="button" data-ziel="liste">Bäume</button>
+  <button type="button" data-ziel="mehr">Mehr</button>
+</nav>
+<script src="karte.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
